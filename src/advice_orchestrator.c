@@ -84,14 +84,14 @@ ht_status ht_advice_generate_for_session(ht_db* db,
                                          char const* session_id,
                                          ht_advice_record* out_advice) {
     ht_advice_request_record request;
+    ht_codex_result result;
     ht_advice_record advice;
     ht_status status;
 
-    (void)cli;
     if (out_advice != NULL) {
         memset(out_advice, 0, sizeof(*out_advice));
     }
-    if ((db == NULL) || (catalog == NULL) || (session_id == NULL)) {
+    if ((db == NULL) || (catalog == NULL) || (cli == NULL) || (session_id == NULL)) {
         return HT_ERR_INVALID_ARG;
     }
 
@@ -100,20 +100,41 @@ ht_status ht_advice_generate_for_session(ht_db* db,
         return status;
     }
 
+    memset(&result, 0, sizeof(result));
+    status = ht_codex_cli_generate(cli, &request, &result);
+    if ((status != HT_OK) && (status != HT_ERR_UNSUPPORTED)) {
+        return status;
+    }
+    if (status == HT_ERR_UNSUPPORTED) {
+        result.generation_status = HT_GENERATION_FAILED;
+        if (result.error_text[0] == '\0') {
+            set_text(result.error_text,
+                     sizeof(result.error_text),
+                     "Codex execution is unsupported on this platform.");
+        }
+    }
+
     memset(&advice, 0, sizeof(advice));
-    snprintf(advice.advice_id, sizeof(advice.advice_id), "%s-stub-advice", session_id);
+    snprintf(advice.advice_id, sizeof(advice.advice_id), "%s-codex-advice", session_id);
     set_text(advice.session_id, sizeof(advice.session_id), session_id);
     set_text(advice.created_at, sizeof(advice.created_at), "synthetic-now");
-    set_text(advice.prompt_version, sizeof(advice.prompt_version), "stub-v1");
-    set_text(advice.codex_command, sizeof(advice.codex_command), "codex-cli-not-invoked");
+    set_text(advice.prompt_version, sizeof(advice.prompt_version), "codex-cli-v1");
+    set_text(advice.codex_command, sizeof(advice.codex_command), "codex exec -");
     snprintf(advice.request_summary,
              sizeof(advice.request_summary),
-             "variant=%s generation=stubbed",
-             request.variant_id);
-    set_text(advice.advice_markdown,
-             sizeof(advice.advice_markdown),
-             "Advice generation is stubbed until manual input is reviewed.");
-    advice.generation_status = HT_GENERATION_STUBBED;
+             "variant=%s generation=%s",
+             request.variant_id,
+             ht_generation_status_name(result.generation_status));
+    if (result.generation_status == HT_GENERATION_COMPLETE) {
+        set_text(advice.advice_markdown, sizeof(advice.advice_markdown), result.output_text);
+    } else if (result.error_text[0] != '\0') {
+        set_text(advice.advice_markdown, sizeof(advice.advice_markdown), result.error_text);
+    } else {
+        set_text(advice.advice_markdown,
+                 sizeof(advice.advice_markdown),
+                 "Codex advice generation failed.");
+    }
+    advice.generation_status = result.generation_status;
 
     status = ht_db_store_advice(db, &advice);
     if (status != HT_OK) {

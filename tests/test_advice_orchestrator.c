@@ -4,6 +4,22 @@
 
 #include <hanon_trainer/advice_orchestrator.h>
 
+#ifndef _WIN32
+#include <stdlib.h>
+#include <sys/stat.h>
+#endif
+
+#ifndef _WIN32
+static void write_fake_codex(char const* path) {
+    FILE* output = fopen(path, "w");
+
+    assert(output != NULL);
+    fprintf(output, "#!/bin/sh\ncat >/dev/null\nprintf 'Practice slowly from the weak step.\\n'\n");
+    fclose(output);
+    assert(chmod(path, 0700) == 0);
+}
+#endif
+
 int main(void) {
     ht_catalog* catalog = NULL;
     ht_db* db = NULL;
@@ -12,6 +28,11 @@ int main(void) {
     ht_analysis_record analysis = {0};
     ht_advice_request_record request;
     ht_advice_record advice;
+
+#ifndef _WIN32
+    write_fake_codex("fake-codex-advice.sh");
+    assert(setenv("HT_CODEX_PATH", "./fake-codex-advice.sh", 1) == 0);
+#endif
 
     assert(ht_catalog_open(&catalog, HT_SOURCE_DIR "/tests/fixtures/synthetic-corpus") == HT_OK);
     assert(ht_db_open(&db, ":memory:") == HT_OK);
@@ -41,8 +62,14 @@ int main(void) {
     assert(strstr(request.pitch_summary, "wrong=1") != NULL);
 
     assert(ht_advice_generate_for_session(db, catalog, cli, "advice-session", &advice) == HT_OK);
-    assert(advice.generation_status == HT_GENERATION_STUBBED);
-    assert(strstr(advice.advice_markdown, "stubbed") != NULL);
+#ifndef _WIN32
+    assert(advice.generation_status == HT_GENERATION_COMPLETE);
+    assert(strstr(advice.advice_markdown, "Practice slowly") != NULL);
+    unsetenv("HT_CODEX_PATH");
+    remove("fake-codex-advice.sh");
+#else
+    assert(advice.generation_status == HT_GENERATION_FAILED);
+#endif
 
     ht_codex_cli_close(cli);
     ht_db_close(db);

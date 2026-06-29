@@ -88,6 +88,7 @@ typedef struct ht_db ht_db;
 typedef struct ht_codex_cli ht_codex_cli;
 typedef struct ht_score_renderer ht_score_renderer;
 typedef struct ht_guidance_renderer ht_guidance_renderer;
+typedef struct ht_take_runner ht_take_runner;
 
 typedef struct ht_rect_record {
     int x;
@@ -179,6 +180,10 @@ typedef struct ht_midi_event_record {
     ht_midi_event_kind event_kind;
 } ht_midi_event_record;
 
+typedef struct ht_analysis_options_record {
+    unsigned step_ms;
+} ht_analysis_options_record;
+
 typedef struct ht_analysis_record {
     char session_id[HT_ID_CAPACITY];
     char analyzed_at[HT_ID_CAPACITY];
@@ -199,6 +204,26 @@ typedef struct ht_analysis_step_record {
     ht_timing_status timing_status;
     char note_summary[HT_NOTE_SUMMARY_CAPACITY];
 } ht_analysis_step_record;
+
+typedef struct ht_take_options_record {
+    char variant_id[HT_ID_CAPACITY];
+    char midi_device_id[HT_ID_CAPACITY];
+    char database_path[HT_PATH_CAPACITY];
+    char corpus_path[HT_PATH_CAPACITY];
+    unsigned duration_ms;
+    unsigned step_ms;
+    bool start_on_first_note;
+} ht_take_options_record;
+
+typedef struct ht_take_summary_record {
+    char session_id[HT_ID_CAPACITY];
+    unsigned total_event_count;
+    unsigned note_on_count;
+    unsigned controller_count;
+    unsigned other_count;
+    unsigned weak_step_count;
+    char analysis_summary[HT_SUMMARY_CAPACITY];
+} ht_take_summary_record;
 
 typedef struct ht_codex_result {
     ht_generation_status generation_status;

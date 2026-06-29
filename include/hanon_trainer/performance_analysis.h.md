@@ -10,13 +10,13 @@ Analysis is deterministic local computation over stored evidence and reviewed ov
 This header coordinates `sqlite_store`, `content_catalog`, and `overlay_store` without owning long-lived state.
 
 ## Implementation Contract
-The function loads session facts and events from SQLite, resolves the catalog overlay, stores results, and optionally returns the aggregate record.
+The default function loads session facts and events from SQLite, resolves the catalog overlay, stores results, and optionally returns the aggregate record. The options variant lets callers choose the step duration in milliseconds while preserving the legacy one-second grid for existing callers.
 
 ## Ownership And Failure Modes
 All handles are borrowed. Missing overlay coverage returns unsupported rather than inventing scoring data.
 
 ## Test Strategy
-`tests/test_performance_analysis.c` covers perfect, wrong-note, missing-note, and late-onset synthetic cases.
+`tests/test_performance_analysis.c` covers perfect, wrong-note, missing-note, late-onset, and alternate step-duration synthetic cases.
 
 ## Spec Links
 - docs/LOCAL_SPEC.md

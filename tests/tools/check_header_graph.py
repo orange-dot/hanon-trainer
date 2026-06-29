@@ -16,6 +16,8 @@ ALLOWED = {
     "advice_orchestrator.h": {"codex_cli_adapter.h", "content_catalog.h", "sqlite_store.h"},
     "score_renderer.h": {"ht_types.h"},
     "guidance_renderer.h": {"ht_types.h"},
+    "take_runner.h": {"ht_types.h"},
+    "practice_state.h": {"ht_types.h"},
 }
 
 

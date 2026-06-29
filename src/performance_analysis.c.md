@@ -4,13 +4,13 @@
 Implements deterministic pitch and timing analysis over persisted MIDI events.
 
 ## Theory
-Analysis compares timestamp-owned note-on groups to reviewed overlay steps and stores both aggregate and step-level evidence. This slice keeps the one-step-per-second timing model while allowing one step to expect multiple simultaneous pitches.
+Analysis compares timestamp-owned note-on groups to reviewed overlay steps and stores both aggregate and step-level evidence. The default API keeps the one-step-per-second timing model, while the options API can score faster or slower step durations.
 
 ## Architecture Role
 This source coordinates catalog, overlay, and SQLite boundaries without owning persistent state.
 
 ## Implementation Contract
-It refuses variants without overlay coverage, assigns note-on events to half-open step windows, scores expected pitch groups with duplicate-safe matching, computes wrong/missed/extra/late/early metrics, counts each weak step once, and persists results.
+It refuses variants without overlay coverage, assigns non-negative note-on events to half-open step windows, scores expected pitch groups with duplicate-safe matching, computes wrong/missed/extra/late/early metrics, counts each weak step once, and persists results.
 
 ## Ownership And Failure Modes
 Temporary event buffers are module-owned during analysis. Unsupported coverage returns `HT_ERR_UNSUPPORTED`.

@@ -119,6 +119,44 @@ includes 12 non-empty takes with 9,945 events total, including the 230 second
 `2026-04-26-pc4-tui-002` keeper. They exercise the same compiled
 `ht_midi_probe` raw replay path as the generated synthetic fixture.
 
+## Headless Hanon Take Capture
+
+`ht_hanon_take` records a MIDI-only practice take, persists normalized events to
+SQLite, and runs post-session Hanon analysis.
+
+```sh
+./build/ht_hanon_take --list
+./build/ht_hanon_take \
+  --variant hanon-01-c \
+  --port alsa:<client>:<port> \
+  --duration 20 \
+  --step-ms 1000 \
+  --start-on-first-note \
+  --db build/pc4-live.sqlite
+```
+
+The first scorable note-on becomes `event_ns = 0`. Controller and other MIDI
+events before that note are preserved with negative timestamps and ignored by
+note scoring.
+
+## Practice GUI
+
+`ht_practice_gui` is the first SDL practice shell over the same take-runner used
+by the headless CLI:
+
+```sh
+./build/ht_practice_gui \
+  --port alsa:<client>:<port> \
+  --db build/pc4-live.sqlite \
+  --duration 20 \
+  --step-ms 1000
+```
+
+The GUI shows the score-first practice surface, armed device, Start/Stop take
+controls, local review metrics, and an explicit Generate Advice action. Codex is
+invoked only when requested; set `HT_CODEX_PATH` or pass `--codex` to choose a
+specific executable.
+
 ## Corpus Publication Posture
 
 The source PDFs are mirrored from [Hanon-Online](https://www.hanon-online.com/).

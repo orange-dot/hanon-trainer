@@ -105,9 +105,11 @@ add_library(hanon_trainer STATIC
   src/midi_capture.c
   src/overlay_store.c
   src/performance_analysis.c
+  src/practice_state.c
   src/score_renderer.c
   src/session_core.c
   src/sqlite_store.c
+  src/take_runner.c
 )
 
 target_include_directories(hanon_trainer
@@ -144,9 +146,20 @@ ht_apply_unix_definitions(ht_viewer_snapshot)
 ht_apply_warnings(ht_viewer_snapshot)
 target_link_libraries(ht_viewer_snapshot PRIVATE hanon_trainer)
 
+add_executable(ht_hanon_take tools/ht_hanon_take.c)
+ht_apply_unix_definitions(ht_hanon_take)
+ht_apply_warnings(ht_hanon_take)
+target_link_libraries(ht_hanon_take PRIVATE hanon_trainer)
+
+add_executable(ht_practice_gui tools/ht_practice_gui.c)
+ht_apply_unix_definitions(ht_practice_gui)
+ht_apply_warnings(ht_practice_gui)
+target_link_libraries(ht_practice_gui PRIVATE hanon_trainer PkgConfig::SDL2 PkgConfig::SDL2_TTF)
+
 function(ht_add_c_test name source)
   add_executable(${name} ${source})
   target_link_libraries(${name} PRIVATE hanon_trainer)
+  ht_apply_unix_definitions(${name})
   ht_apply_warnings(${name})
   target_compile_definitions(${name} PRIVATE HT_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME ${name} COMMAND ${name})
@@ -160,7 +173,10 @@ ht_add_c_test(ht_test_hanon_01c_pilot_analysis tests/test_hanon_01c_pilot_analys
 ht_add_c_test(ht_test_score_renderer_layout tests/test_score_renderer_layout.c)
 ht_add_c_test(ht_test_hanon_01c_viewer_projection tests/test_hanon_01c_viewer_projection.c)
 ht_add_c_test(ht_test_advice_orchestrator tests/test_advice_orchestrator.c)
+ht_add_c_test(ht_test_codex_cli_adapter tests/test_codex_cli_adapter.c)
 ht_add_c_test(ht_test_platform_boundaries tests/test_platform_boundaries.c)
+ht_add_c_test(ht_test_practice_state tests/test_practice_state.c)
+ht_add_c_test(ht_test_take_runner tests/test_take_runner.c)
 
 add_executable(ht_test_score_renderer_ppm tests/test_score_renderer_ppm.c)
 target_link_libraries(ht_test_score_renderer_ppm PRIVATE hanon_trainer)

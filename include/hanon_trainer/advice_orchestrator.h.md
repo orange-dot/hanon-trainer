@@ -13,10 +13,10 @@ This header sits above `sqlite_store.h`, `content_catalog.h`, and `codex_cli_ada
 Functions return `ht_status`. Output records are caller-owned and initialized on `HT_OK`; failures zero output where documented.
 
 ## Ownership And Failure Modes
-All handles are borrowed. Missing session/catalog rows return lookup errors. The first slice intentionally reports generated advice as `HT_GENERATION_STUBBED`.
+All handles are borrowed. Missing session/catalog rows return lookup errors. Codex failure and timeout are stored as advice artifacts so local analysis remains available.
 
 ## Test Strategy
-`tests/test_advice_orchestrator.c` covers request construction and stub generation persistence.
+`tests/test_advice_orchestrator.c` covers request construction and advice persistence with a fake Codex executable.
 
 ## Spec Links
 - docs/LOCAL_SPEC.md

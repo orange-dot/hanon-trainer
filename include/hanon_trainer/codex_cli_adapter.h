@@ -19,6 +19,16 @@ ht_status ht_codex_cli_open(ht_codex_cli** out_cli,
                             unsigned timeout_ms);
 
 /**
+ * Generate local advice by invoking the configured Codex CLI.
+ *
+ * The prompt is derived only from the typed request. On process failures,
+ * out_result is initialized with a generation status and short diagnostic text.
+ */
+ht_status ht_codex_cli_generate(ht_codex_cli* cli,
+                                ht_advice_request_record const* request,
+                                ht_codex_result* out_result);
+
+/**
  * Release a Codex CLI adapter handle.
  *
  * Passing NULL is allowed.
